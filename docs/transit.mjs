@@ -121,17 +121,6 @@ export function transit(scene, flow) {
   }
   vehicles.frustumCulled = tail.frustumCulled = false
   scene.add(vehicles, tail)
-  const air = new T.Group()
-  const hull = new T.Mesh(
-    new T.CylinderGeometry(0.31, 0.31, 1.65, 16),
-    new T.MeshBasicMaterial({ color: '#9232c4' }),
-  )
-  hull.rotation.z = Math.PI / 2
-  air.add(hull)
-  box(air, v(0, 0, 0.3), [1.35, 0.16, 0.065], '#ff88bb')
-  box(air, v(-0.1, -0.33, 0), [0.59, 0.23, 0.2], '#552174')
-  box(air, v(0.82, 0, 0), [0.19, 0.95, 0.07], '#fc4ba8')
-  scene.add(air)
   function animate(t, progress) {
     wave.clock.value = t
     wave.screenHeight.value = innerHeight * Math.min(devicePixelRatio, 1.65)
@@ -159,7 +148,6 @@ export function transit(scene, flow) {
       tail.setMatrixAt(i, matrix.compose(direction, cross ? q : angle, one))
     }
     vehicles.instanceMatrix.needsUpdate = tail.instanceMatrix.needsUpdate = true
-    air.position.set(22 - ((t * 0.55 + 7) % 44), 10 + Math.sin(t / 3) * 0.23, -10)
     return u
   }
   return { animate, track, max }

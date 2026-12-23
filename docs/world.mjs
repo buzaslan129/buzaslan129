@@ -66,7 +66,34 @@ function signMap(k) {
     c.fillRect(22, 291, 52, 6)
   })
 }
-function padMap(logo) {
+function landingMap() {
+  return canvasMap(192, 192, (c, w, h) => {
+    c.fillStyle = '#151837'
+    c.fillRect(0, 0, w, h)
+    c.translate(w / 2, h / 2)
+    c.strokeStyle = '#94f9ff'
+    c.lineWidth = 6
+    c.shadowColor = '#27caff'
+    c.shadowBlur = 9
+    for (let i = 0; i < 4; i++) {
+      c.beginPath()
+      c.arc(0, 0, 62, 0.16, tau / 4 - 0.16)
+      c.stroke()
+      c.rotate(tau / 4)
+    }
+    c.shadowColor = '#ff7145'
+    c.strokeStyle = '#ffb883'
+    for (let i = 0; i < 4; i++) {
+      c.beginPath()
+      c.moveTo(48, 81)
+      c.lineTo(81, 81)
+      c.lineTo(81, 48)
+      c.stroke()
+      c.rotate(tau / 4)
+    }
+  })
+}
+function logoMap() {
   return canvasMap(192, 192, (c, w, h) => {
     c.translate(w / 2, h / 2)
     c.fillStyle = '#081333'
@@ -74,15 +101,8 @@ function padMap(logo) {
     c.arc(0, 0, 91, 0, tau)
     c.fill()
     c.lineWidth = 7
-    c.strokeStyle = logo ? '#ffdd8b' : '#5effef'
+    c.strokeStyle = '#ffdd8b'
     c.stroke()
-    if (!logo) {
-      c.font = '900 122px Arial'
-      c.fillStyle = 'white'
-      c.textAlign = 'center'
-      c.fillText('H', 0, 44)
-      return
-    }
     c.scale(0.79, 0.79)
     c.strokeStyle = 'white'
     c.lineWidth = 9
@@ -126,9 +146,9 @@ export function makeWorld(scene, days, stats) {
   const texmap = (map) =>
     new T.MeshBasicMaterial({ map, transparent: true, alphaTest: 0.33, side: T.DoubleSide })
   const signs = palette.map((_, i) => texmap(signMap(i)))
-  const pads = [texmap(padMap(false)), texmap(padMap(true))]
+  const landing = texmap(landingMap())
   const crown = new T.Sprite(
-    new T.SpriteMaterial({ map: pads[1].map, transparent: true, depthTest: true }),
+    new T.SpriteMaterial({ map: logoMap(), transparent: true, depthTest: true }),
   )
   scene.add(crown)
   const roofs = [],
@@ -186,7 +206,7 @@ export function makeWorld(scene, days, stats) {
       for (let j = -1; j <= 1; j++) item(x + j * 0.36, h * 0.5, z, 0.028, h, w + 0.022, '#9daae2', b)
     }
     if (kind >= 3) {
-      item(x, h + 0.27, z, 0.49, 0.22, 0.54, '#462454', b)
+      if (kind !== 5) item(x, h + 0.27, z, 0.49, 0.22, 0.54, '#462454', b)
       const high = Math.min(h * 0.81, 2.4)
       item(x - 0.19, h * 0.77, z + w * 0.5 + 0.025, high * 0.31, high, 1, signs[ci], b, plane)
       item(
@@ -209,7 +229,11 @@ export function makeWorld(scene, days, stats) {
         item(x + s * 0.37, h + 0.65, z, 0.022, 0.83, 0.021, '#ff7db9', b)
       }
     }
-    if (kind === 5) item(x, h + 0.4, z, 1.12, 1.12, 1, pads[0], b, plane, 0, -Math.PI / 2)
+    if (kind === 5) {
+      item(x, h + 0.22, z, 0.93, 0.11, 0.93, '#0a0d32', b)
+      item(x, h + 0.29, z, 1.1, 0.035, 1.1, c, b)
+      item(x, h + 0.31, z, 1.06, 1.06, 1, landing, b, plane, 0, -Math.PI / 2)
+    }
     if (kind >= 6) {
       for (const s of [-1, 1]) item(x + s * w * 0.5, h * 0.5, z, 0.05, h, w + 0.035, c, b)
       item(x, h + 0.76, z, 0.15, 1.3, 0.15, '#cc74ff', b)

@@ -46,8 +46,14 @@ export function metropolis(days) {
         tint +
         '" stroke-width="1.6"/><path d="M18 6L17 -18" stroke="#ffdfec" stroke-width="2"/>'
     } else if (kind === 5) {
+      // Raised landing deck, projected along the same two axes as the roof.
       crown =
-        '<ellipse cx="19" cy="6" rx="13" ry="6.6" fill="#111334" stroke="#6efbff" stroke-width="1.3"/><path d="M14 2l3 8M22 2l3 8M15 6h9" stroke="#fff" stroke-width="2"/>'
+        '<path d="M1 -4L17.6 9.4 37.6 8V12L17.6 13.4 1 0Z" fill="#0a0d32"/>' +
+        '<path d="M1 -4L21 -5.3 37.6 8 17.6 9.4Z" fill="#151837" stroke="' + tint + '"/>' +
+        '<path d="M4 -1.6L15 7.2M21 9.2L34 8.3" stroke="#d4faff" stroke-width="1.2"/>' +
+        '<g transform="matrix(1 -.066 .78 .63 19.3 2)" fill="none">' +
+        '<circle r="7" stroke="#94f9ff" stroke-width="1.45" stroke-dasharray="8 3"/>' +
+        '<path d="M-9 -6V-9H-6M6 -9H9V-6M9 6V9H6M-6 9H-9V6" stroke="#ffad78" stroke-width="1.8"/></g>'
     } else if (kind >= 6) {
       crown =
         '<path d="M0 0L6 -28 16 -11 25 -28 38 12 17 14Z" fill="#2d1752" stroke="' +
@@ -156,14 +162,15 @@ export function metropolis(days) {
     return light + rain + fog + meteor + boom
   }
   const car =
-    '<g><path d="M0 0l9 -4h13l8 4 -7 3H4Z" fill="#0b1236" stroke="#ff6fc5"/><path d="M3 2h15M26 0h5" stroke="#9bffff" stroke-width="2"/><path d="M-20 2H2" stroke="#fa28be"/></g>'
-  const blimp =
-    '<g class="blimp"><path d="M0 0Q12 -14 56 -6L68 -11V11L56 6Q12 14 0 0" fill="#221235" stroke="#ff92e7"/><text x="10" y="3" fill="#a5ffff" font-family="monospace" font-size="9">TOKYO</text><path d="M20 10h15" stroke="#ff638e" stroke-width="3"/></g>'
+    '<path d="M-32 1L3 0V2Z" fill="#ff468a" opacity=".72"/>' +
+    '<path d="M0 -1L6 -1 10 -4H17L22 -1 26 0 24 2H2Z" fill="#090c29" stroke="#988eca" stroke-width=".7"/>' +
+    '<path d="M9 -1.6L11 -3H16L19 -1.6ZM21 0L31 0 21 1.6Z" fill="#98faff"/>' +
+    '<path d="M0 0H5" stroke="#ff6899" stroke-width="1.6"/>'
   const css =
     '@media(prefers-reduced-motion:no-preference){.stream{animation:flux ' +
     n(4 - power * 2.7) +
-    's infinite linear var(--wait),ignite .55s ease-out var(--wait) both}.rain{animation:shower .82s infinite linear}.flash{animation:flare 9s infinite}.meteor{animation:burn 6s infinite}.fire{animation:festival 3.7s infinite}.air{animation:flight var(--speed) linear var(--offset) infinite both}.blimp{animation:zeppelin 67s linear -14s infinite}.record{animation:flare 12s infinite}.disk{animation:breathe 6s infinite alternate}}' +
-    '@keyframes ignite{from{opacity:0}to{opacity:.65}}@keyframes flux{from{stroke-dashoffset:84}to{stroke-dashoffset:0}}@keyframes shower{to{transform:translate(-44px,154px)}}@keyframes burn{0%{opacity:0}10%{opacity:.8}31%,100%{transform:translate(-263px,176px);opacity:0}}@keyframes flare{0%,64%,70%,100%{opacity:0}66%{opacity:.67}}@keyframes festival{0%{transform:scale(0)}48%,100%{transform:scale(1.5);opacity:0}}@keyframes flight{from{transform:translate(-50px,176px)}to{transform:translate(1450px,14px)}}@keyframes zeppelin{from{transform:translate(1440px,88px)}to{transform:translate(-85px,47px)}}@keyframes breathe{from{opacity:.05}to{opacity:' +
+    's infinite linear var(--wait),ignite .55s ease-out var(--wait) both}.rain{animation:shower .82s infinite linear}.flash{animation:flare 9s infinite}.meteor{animation:burn 6s infinite}.fire{animation:festival 3.7s infinite}.air{animation:flight var(--speed) linear var(--offset) infinite both}.record{animation:flare 12s infinite}.disk{animation:breathe 6s infinite alternate}}' +
+    '@keyframes ignite{from{opacity:0}to{opacity:.65}}@keyframes flux{from{stroke-dashoffset:84}to{stroke-dashoffset:0}}@keyframes shower{to{transform:translate(-44px,154px)}}@keyframes burn{0%{opacity:0}10%{opacity:.8}31%,100%{transform:translate(-263px,176px);opacity:0}}@keyframes flare{0%,64%,70%,100%{opacity:0}66%{opacity:.67}}@keyframes festival{0%{transform:scale(0)}48%,100%{transform:scale(1.5);opacity:0}}@keyframes flight{from{transform:translate(-50px,176px)}to{transform:translate(1450px,14px)}}@keyframes breathe{from{opacity:.05}to{opacity:' +
     n(0.12 + power * 0.37) +
     '}}'
   const glow =
@@ -179,7 +186,7 @@ export function metropolis(days) {
       's;--offset:' +
       delay +
       's">' +
-      car +
+      '<g transform="scale(' + (0.54 + (i % 3) * 0.18).toFixed(2) + ')">' + car + '</g>' +
       '</g></g>'
     )
   })
@@ -187,7 +194,6 @@ export function metropolis(days) {
     energy.join('') +
     atmosphere() +
     fleet +
-    blimp +
     (record ? '<rect width="1400" height="440" fill="#eb89ff" opacity="0" class="record"/>' : '')
   return { building, overlay, css, glow, peak, scale: 1 + power * 0.058 }
 }

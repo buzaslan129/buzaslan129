@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { publicCalendar } from './calendar.mjs'
 import { metropolis } from './neon.mjs'
+import { tier } from './docs/districts.mjs'
 
 const calendar = await publicCalendar()
 const scene = metropolis(calendar)
@@ -251,7 +252,7 @@ function city() {
       let roof = pathInk(plot, top) + stroke('M0 0l16.6 13.4 22 -1.45', tint, h > 40 ? 1.85 : 0.93)
       if (h > 30)
         roof += pathInk('M8 2l11 -1 9 7 -11 1Z', '#17234b') + stroke('M9 2l8 6 11 -.6', tint, 0.92)
-      if (h > 61) {
+      if (h > 61 && tier(v) !== 5) {
         const ht = sc(9, 21)
         roof +=
           rect(17, -ht, 1.8, ht + 5, '#8896ea') +
