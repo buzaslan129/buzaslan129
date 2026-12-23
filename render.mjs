@@ -1,7 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { publicCalendar } from './calendar.mjs'
+import { metropolis } from './neon.mjs'
 
 const calendar = await publicCalendar()
+const scene = metropolis(calendar)
 const last = calendar.at(-1).date
 const yearNumber = last.slice(0, 4)
 const total = calendar.reduce((sum, day) => sum + day.count, 0)
@@ -25,15 +27,11 @@ const f = (n) => Number(n.toFixed(3))
 const { sin, cos, exp, abs } = Math
 const seq = (n, cb) => Array.from({ length: n }, (_, i) => cb(i)).join('')
 const group = (inner, attrs = '') => '<g ' + attrs + '>' + inner + '</g>'
-const move = (x, y, s, art) =>
-  group(art, 'transform="translate(' + x + ' ' + y + ') scale(' + s + ')"')
+const move = (x, y, s, art) => group(art, 'transform="translate(' + x + ' ' + y + ') scale(' + s + ')"')
 const tag = (name, d) => '<' + name + ' ' + d + '/>'
 const curve = (d, a = '') => tag('path', 'd="' + d + '" ' + a)
 const rect = (x, y, w, h, fill) =>
-  tag(
-    'rect',
-    'x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"',
-  )
+  tag('rect', 'x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"')
 
 function caption(x, w, text) {
   return (
@@ -85,9 +83,9 @@ function title() {
 const css =
   '@media(prefers-reduced-motion:no-preference){' +
   '.stars,.beacon,.water,.lights{animation:blink 3s infinite ease-in-out alternate}.beacon{animation-duration:1s}.s1,.l1,.w1{animation-delay:-1.2s}.s2,.l2,.w2{animation-delay:-2.5s}.l3{animation-delay:-3.2s}.l4{animation-delay:-4s}.l5{animation-delay:-5s}' +
-  '.rise{animation:up 12s cubic-bezier(.45,.04,.17,1) var(--delay) infinite both}.mist{animation:drift 6s ease-in-out infinite alternate}.train{animation:slide 12s linear -2.82s infinite}.water{opacity:.28;animation-name:water}.cars{animation:traffic 3s linear infinite}.c1,.c3{animation-direction:reverse}.c2,.c3{animation-delay:-1.4s}.split{animation:glitch 6s infinite}' +
+  '.rise{animation:up 2.9s cubic-bezier(.35,.01,.18,1) var(--delay) both}.mist{animation:drift 6s ease-in-out infinite alternate}.train{animation:slide 12s linear -2.82s infinite}.water{opacity:.28;animation-name:water}.cars{animation:traffic 3s linear infinite}.c1,.c3{animation-direction:reverse}.c2,.c3{animation-delay:-1.4s}.split{animation:glitch 6s infinite}' +
   '}@keyframes blink{from{opacity:.27}to{opacity:1}}@keyframes water{from{opacity:.11}to{opacity:.32;transform:translateX(7px)}}' +
-  '@keyframes up{0%,94%,100%{transform:translateY(var(--height))}14%,76%{transform:translateY(0)}}' +
+  '@keyframes up{from{transform:translateY(var(--height))}to{transform:translateY(0)}}' +
   '@keyframes drift{to{transform:translateX(-95px)}}@keyframes slide{0%{transform:translateX(-400px)}60%,100%{transform:translateX(1450px)}}@keyframes traffic{to{stroke-dashoffset:-271}}' +
   '@keyframes glitch{0%,45%,48%,100%{transform:translateX(0)}46%{transform:translateX(5px)}47%{transform:translateX(-7px)}}'
 
@@ -105,16 +103,21 @@ function main() {
     express() +
     coast() +
     city() +
+    scene.overlay() +
     title()
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="440" viewBox="0 0 1400 440" role="img"><title>' +
     label +
     '</title><style>' +
     css +
+    scene.css +
     '</style>' +
     defs +
     '\n' +
-    art +
+    group(
+      art + scene.glow,
+      'transform="translate(633 117) scale(' + scene.scale + ') translate(-633 -117)"',
+    ) +
     '\n' +
     layer +
     '</svg>\n'
@@ -147,8 +150,7 @@ function coast() {
     stroke('M149 430L1388 348', '#6a53f2', 1.8) +
     pathInk(slab, '#17173b')
   let lines = ''
-  for (let i = 0; i < 54; i++)
-    lines += 'M' + f(18 + i * 23.38) + ' ' + f(320 - i * 1.6) + 'l126 105'
+  for (let i = 0; i < 54; i++) lines += 'M' + f(18 + i * 23.38) + ' ' + f(320 - i * 1.6) + 'l126 105'
   for (let i = 0; i < 8; i++) lines += 'M' + f(18 + i * 18) + ' ' + f(320 + i * 15) + 'l1239 -84.8'
   b += stroke(lines, '#4c367a', 1.05)
   b += stroke('M18 320L149 425 1388 343', 'url(#neon)', 2.4)
@@ -259,17 +261,13 @@ function city() {
           )
       }
       if (h > 79) roof += aura(22, 10, 23, 12, hot ? 'magenta' : 'cyan', 0.5)
-      let block = wall + move(0, -h, 1, roof)
-      const lift = f(h * 0.94)
+      let block = wall + move(0, -h, 1, roof) + scene.building(i, h, x, y, tint)
+      const lift = f(h + (date === scene.peak.date ? 58 : v >= 301 ? 30 : v > 30 ? 22 : 1))
       body += group(
         g(
           block,
           'rise',
-          'style="--height:' +
-            lift +
-            'px;--delay:' +
-            f((2.32 * week) / 51 + day * 0.047 - 5.42) +
-            's"',
+          'style="--height:' + lift + 'px;--delay:' + f((10.5 * i) / calendar.length) + 's"',
         ),
         'clip-path="url(#lot)"',
       )
@@ -337,6 +335,7 @@ const defs =
   '<linearGradient id="type" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".7" stop-color="#f3faff"/><stop offset="1" stop-color="#adccff"/></linearGradient>' +
   '<linearGradient id="harbour" x2="0" y2="1"><stop stop-color="#271745"/><stop offset="1" stop-color="#040a21"/></linearGradient>' +
   '<linearGradient id="neon" x2="1" y2="0"><stop stop-color="#15ebff"/><stop offset=".5" stop-color="#9958ff"/><stop offset="1" stop-color="#ff35b3"/></linearGradient>' +
+  tint('fog', '#b7d4ff') +
   tint('magenta', '#ff0b87') +
   tint('cyan', '#00bcff') +
   tint('horizon', '#ff3487') +

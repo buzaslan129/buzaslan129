@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#09071c" />
+    <title>Tokyo Eclipse · buzaslan129</title>
+    <link rel="stylesheet" href="city.css" />
+  </head>
+  <body>
+    <div id="sky"><img id="orbit" alt="" src="orbit.webp" /></div>
+    <canvas id="horizon"></canvas>
+    <canvas id="scene" aria-label="Üç boyutlu katkı şehri" tabindex="0"></canvas>
+    <canvas id="effects"></canvas>
+    <div id="vignette"></div>
+    <header>
+      <a class="owner" href="https://github.com/buzaslan129" aria-label="buzaslan129 GitHub profili">
+        <svg
+          viewBox="-100 -100 200 200"
+          width="32"
+          height="32"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="9"
+        >
+          <path
+            id="petal"
+            d="M-20 -16L-30 -22Q-36 -25 -36 -32V-65Q-36 -72 -30 -75L-6 -89Q0 -92 6 -89L30 -75Q36 -72 36 -65V-32Q36 -25 30 -22L20 -16M0 -24V-34"
+          />
+          <use href="#petal" transform="rotate(120)" />
+          <use href="#petal" transform="rotate(240)" />
+          <circle r="18" /></svg
+        >buzaslan129<span>↗</span>
+      </a>
+      <div class="bar">
+        <button id="weather" aria-label="Havayı değiştir" title="Havayı değiştir">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 18h12a4 4 0 0 0 0-8A6.5 6.5 0 0 0 5 10a4 4 0 0 0 1 8Z" /></svg
+          ><span></span>
+        </button>
+        <button id="sound" aria-label="Müzik" aria-pressed="false" title="Müzik">
+          <svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12M12 3v18m5-14v10m4-7v4" /></svg>
+        </button>
+        <button id="help" aria-label="Kontroller" title="Kontroller">?</button>
+      </div>
+    </header>
+    <div class="brand">
+      <h1>TOKYO <em>東京</em><br /><i>ECLIPSE</i></h1>
+      <span id="stamp"></span>
+    </div>
+    <div id="tooltip" hidden></div>
+    <div id="notice" role="status">Şehir yükleniyor…</div>
+    <aside id="info" hidden aria-live="polite">
+      <button id="close" aria-label="Kapat">×</button>
+      <small id="kind"></small>
+      <h2 id="date"></h2>
+      <div id="amount"></div>
+      <div class="foot">
+        <button id="back" aria-label="Önceki gün">←</button
+        ><button id="next" aria-label="Sonraki gün">→</button>
+        <a id="daily" target="_blank" rel="noopener">GitHub’da gör ↗</a>
+      </div>
+    </aside>
+    <section id="tips" hidden>
+      <button id="dismiss" aria-label="Kapat">×</button>
+      <h2>Şehri keşfet</h2>
+      <p>
+        Her parsel bir gün, her kat bir GitHub katkısı. Altın simge yılın en yüksek binasını gösterir.
+      </p>
+      <p>
+        Sürükleyerek dön, tekerlekle veya iki parmakla yaklaş. Sağ tuşla sürükleyerek ya da WASD ile
+        binaların arasında ilerle.
+      </p>
+      <p>Bir binayı seçip oklarla günleri gez. Gökyüzünü keşfetmek için Yörünge’yi seç.</p>
+      <p id="source"></p>
+    </section>
+    <div class="zooms">
+      <button id="reset" aria-label="Başlangıç görünümü" title="Başlangıç görünümü">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="7" />
+          <path d="M12 1v6m0 10v6M1 12h6m10 0h6" />
+        </svg>
+      </button>
+      <button id="in" aria-label="Yaklaş">+</button>
+      <button id="out" aria-label="Uzaklaş">−</button>
+    </div>
+    <footer>
+      <div class="numbers">
+        <div><strong id="floors"></strong><small>KAT</small></div>
+        <div><strong id="blocks"></strong><small>BİNA</small></div>
+        <button id="record" title="En yüksek kuleye git">
+          <strong id="peak"></strong><small>REKOR ↗</small>
+        </button>
+      </div>
+      <nav aria-label="Kamera">
+        <button id="explore" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10" /></svg
+          >Serbest
+        </button>
+        <button id="train" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <rect x="5" y="2" width="14" height="16" rx="4" />
+            <path d="M5 11h14M8 14h1m6 0h1M8 18l-3 4m11-4 3 4M12 2v9" /></svg
+          >Tren turu
+        </button>
+        <button id="space" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="7" />
+            <ellipse cx="12" cy="12" rx="12" ry="3" transform="rotate(-30 12 12)" /></svg
+          >Yörünge
+        </button>
+      </nav>
+      <div class="hint" id="hint">Sürükle ve döndür<br />Bir bina seç</div>
+    </footer>
+    <script type="module" src="city.mjs"></script>
+  </body>
+</html>
