@@ -23,7 +23,10 @@ const label =
   ' · ' +
   total +
   ' contributions · one floor per contribution'
-const backdrop = readFileSync(new URL('orbit.webp', import.meta.url)).toString('base64')
+function backdrop(name, className) {
+  const data = readFileSync(new URL(name, import.meta.url)).toString('base64')
+  return '<image class="' + className + '" width="1400" height="314" preserveAspectRatio="none" href="data:image/webp;base64,' + data + '"/>'
+}
 const f = (n) => Number(n.toFixed(3))
 const { sin, cos, exp, abs } = Math
 const seq = (n, cb) => Array.from({ length: n }, (_, i) => cb(i)).join('')
@@ -82,19 +85,18 @@ function title() {
   )
 }
 const css =
-  '@media(prefers-reduced-motion:no-preference){' +
+  // The profile's <picture> decides motion at page level. Some SVG image contexts
+  // report reduced motion even when their host page has animations enabled.
+  '.poster,#still:target .orbit,#still:target .air{display:none}#still:target .poster{display:inline}#still:target *{animation:none}' +
   '.stars,.beacon,.water,.lights{animation:blink 3s infinite ease-in-out alternate}.beacon{animation-duration:1s}.s1,.l1,.w1{animation-delay:-1.2s}.s2,.l2,.w2{animation-delay:-2.5s}.l3{animation-delay:-3.2s}.l4{animation-delay:-4s}.l5{animation-delay:-5s}' +
   '.rise{animation:up 2.9s cubic-bezier(.35,.01,.18,1) var(--delay) both}.mist{animation:drift 6s ease-in-out infinite alternate}.train{animation:slide 12s linear -2.82s infinite}.water{opacity:.28;animation-name:water}.cars{animation:traffic 3s linear infinite}.c1,.c3{animation-direction:reverse}.c2,.c3{animation-delay:-1.4s}.split{animation:glitch 6s infinite}' +
-  '}@keyframes blink{from{opacity:.27}to{opacity:1}}@keyframes water{from{opacity:.11}to{opacity:.32;transform:translateX(7px)}}' +
-  '@keyframes up{from{transform:translateY(var(--height))}to{transform:translateY(0)}}' +
+  '@keyframes blink{from{opacity:.27}to{opacity:1}}@keyframes water{from{opacity:.11}to{opacity:.32;transform:translateX(7px)}}' +
+  '@keyframes up{from{opacity:0;transform:translateY(var(--height))}18%{opacity:1}to{transform:translateY(0)}}' +
   '@keyframes drift{to{transform:translateX(-95px)}}@keyframes slide{0%{transform:translateX(-400px)}60%,100%{transform:translateX(1450px)}}@keyframes traffic{to{stroke-dashoffset:-271}}' +
   '@keyframes glitch{0%,45%,48%,100%{transform:translateX(0)}46%{transform:translateX(5px)}47%{transform:translateX(-7px)}}'
 
 function main() {
-  const art =
-    '<image width="1400" height="314" preserveAspectRatio="none" href="data:image/webp;base64,' +
-    backdrop +
-    '"/>'
+  const art = backdrop('orbit.webp', 'orbit') + backdrop('orbit-still.webp', 'poster')
   const layer =
     sky() +
     skyline() +
@@ -107,7 +109,7 @@ function main() {
     scene.overlay() +
     title()
   const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="440" viewBox="0 0 1400 440" role="img"><title>' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="440" viewBox="0 0 1400 440" id="still" role="img"><title>' +
     label +
     '</title><style>' +
     css +
@@ -268,7 +270,7 @@ function city() {
         g(
           block,
           'rise',
-          'style="--height:' + lift + 'px;--delay:' + f((10.5 * i) / calendar.length) + 's"',
+          'style="--height:' + lift + 'px;--delay:' + f(scene.delays[i]) + 's"',
         ),
         'clip-path="url(#lot)"',
       )

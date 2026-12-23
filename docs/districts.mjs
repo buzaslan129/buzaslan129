@@ -23,5 +23,10 @@ export function conditions(days) {
     days.slice(Math.max(0, i - 6), i + 1).reduce((n, d) => n + d.count, 0),
   )
   const traffic = weekly.at(-1) / Math.max(1, ...weekly)
-  return { weather, peak, power, traffic, record: current === peak && current.count > 0 }
+  // Empty days keep their lots, but never pause the construction sequence.
+  const buildings = days.filter((d) => d.count > 0).length
+  const interval = Math.min(0.35, 10.5 / Math.max(1, buildings - 1))
+  let order = 0
+  const delays = days.map((d) => (d.count ? order++ * interval : 0))
+  return { weather, peak, power, traffic, delays, record: current === peak && current.count > 0 }
 }

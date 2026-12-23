@@ -257,7 +257,7 @@ export function makeWorld(scene, days, stats) {
   hit.frustumCulled = false
   function build(t) {
     for (const b of lots) {
-      const time = (t - (10.5 * b.i) / days.length) / 2.95
+      const time = (t - stats.delays[b.i]) / 2.95
       b.rise = ease(time)
       b.top = 0.09 + b.h * b.rise
       const height = Math.max(0.09, b.top)

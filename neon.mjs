@@ -6,7 +6,7 @@ const draw = (count, fn) => Array.from({ length: count }, (_, i) => fn(i)).join(
 const logo =
   'M-20 -16L-30 -22Q-36 -25 -36 -32V-65Q-36 -72 -30 -75L-6 -89Q0 -92 6 -89L30 -75Q36 -72 36 -65V-32Q36 -25 30 -22L20 -16M0 -24V-34'
 export function metropolis(days) {
-  const { weather, peak, power, traffic: flow, record } = conditions(days)
+  const { weather, peak, power, traffic: flow, delays, record } = conditions(days)
   const energy = []
   function building(i, h, x, y, tint) {
     const { date, count } = days[i]
@@ -92,7 +92,7 @@ export function metropolis(days) {
           '" opacity=".65" stroke-width="' +
           (kind === 7 ? 2.8 : 1.35) +
           '" fill="none" stroke-linecap="round" stroke-dasharray="1 28 4 51" class="stream" style="--wait:' +
-          n((10.5 * i) / days.length + 2.4) +
+          n(delays[i] + 2.4) +
           's"/>',
       )
     }
@@ -167,9 +167,9 @@ export function metropolis(days) {
     '<path d="M9 -1.6L11 -3H16L19 -1.6ZM21 0L31 0 21 1.6Z" fill="#98faff"/>' +
     '<path d="M0 0H5" stroke="#ff6899" stroke-width="1.6"/>'
   const css =
-    '@media(prefers-reduced-motion:no-preference){.stream{animation:flux ' +
+    '.stream{animation:flux ' +
     n(4 - power * 2.7) +
-    's infinite linear var(--wait),ignite .55s ease-out var(--wait) both}.rain{animation:shower .82s infinite linear}.flash{animation:flare 9s infinite}.meteor{animation:burn 6s infinite}.fire{animation:festival 3.7s infinite}.air{animation:flight var(--speed) linear var(--offset) infinite both}.record{animation:flare 12s infinite}.disk{animation:breathe 6s infinite alternate}}' +
+    's infinite linear var(--wait),ignite .55s ease-out var(--wait) both}.rain{animation:shower .82s infinite linear}.flash{animation:flare 9s infinite}.meteor{animation:burn 6s infinite}.fire{animation:festival 3.7s infinite}.air{animation:flight var(--speed) linear var(--offset) infinite both}.record{animation:flare 12s infinite}.disk{animation:breathe 6s infinite alternate}' +
     '@keyframes ignite{from{opacity:0}to{opacity:.65}}@keyframes flux{from{stroke-dashoffset:84}to{stroke-dashoffset:0}}@keyframes shower{to{transform:translate(-44px,154px)}}@keyframes burn{0%{opacity:0}10%{opacity:.8}31%,100%{transform:translate(-263px,176px);opacity:0}}@keyframes flare{0%,64%,70%,100%{opacity:0}66%{opacity:.67}}@keyframes festival{0%{transform:scale(0)}48%,100%{transform:scale(1.5);opacity:0}}@keyframes flight{from{transform:translate(-50px,176px)}to{transform:translate(1450px,14px)}}@keyframes breathe{from{opacity:.05}to{opacity:' +
     n(0.12 + power * 0.37) +
     '}}'
@@ -195,5 +195,5 @@ export function metropolis(days) {
     atmosphere() +
     fleet +
     (record ? '<rect width="1400" height="440" fill="#eb89ff" opacity="0" class="record"/>' : '')
-  return { building, overlay, css, glow, peak, scale: 1 + power * 0.058 }
+  return { building, overlay, css, glow, peak, delays, scale: 1 + power * 0.058 }
 }
