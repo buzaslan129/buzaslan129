@@ -1,0 +1,41 @@
+name: Tokyo Eclipse
+on:
+  schedule:
+    - cron: '17 0 * * *' # 03:17 Europe/Istanbul
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: tokyo-eclipse
+  cancel-in-progress: false
+
+jobs:
+  redraw:
+    if: github.repository == 'buzaslan129/buzaslan129' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Render the public contribution calendar
+        run: node render.mjs "$RUNNER_TEMP/tokyo.svg"
+      - name: Update only the art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/tokyo.svg"
+          existing="$(git ls-remote --heads origin refs/heads/art)"
+          if [[ -n "$existing" ]]; then
+            git fetch --no-tags --depth=1 origin refs/heads/art
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan art
+          fi
+          cp "$RUNNER_TEMP/tokyo.svg" tokyo.svg
+          git add -- tokyo.svg
+          if git diff --cached --quiet; then
+            echo "Calendar unchanged."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update Tokyo Eclipse"
+          git push origin HEAD:refs/heads/art
